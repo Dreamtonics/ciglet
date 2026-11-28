@@ -32,6 +32,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "ciglet.h"
+#include <limits.h>
 
 // fftsg
 void cdft(int n, int isgn, FP_TYPE* a);
@@ -487,8 +488,13 @@ void cig_fft(FP_TYPE* xr, FP_TYPE* xi, FP_TYPE* yr, FP_TYPE* yi,
 
 void cig_czt(FP_TYPE* xr, FP_TYPE* xi, FP_TYPE* yr, FP_TYPE* yi,
   FP_TYPE omega0, int n) {
-  int m = pow(2, ceil(log2(n)) + 1);
+  if(n <= 0) return;
+  double m_real = pow(2, ceil(log2(n)) + 1);
+  // the workspace holds 6 * m values indexed with int; the chirp tables need m >= n
+  if(m_real < n || m_real > INT_MAX / 6) abort();
+  int m = m_real;
   FP_TYPE* buffer = calloc(m * 6, sizeof(FP_TYPE));
+  if(buffer == NULL) abort();
   FP_TYPE* xq = buffer + 0;
   FP_TYPE* wq = buffer + 2 * m;
   FP_TYPE* Wq = buffer + 4 * m;
